@@ -22,6 +22,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      packages: read
     uses: ./.github/workflows/build.yml
     with:
       role_to_assume: ${{ github.event_name == 'pull_request' && vars.ORCHARD_RESTORER_PULL_REQUEST_ROLE_ARN || startsWith(github.ref, 'refs/tags/') && vars.ORCHARD_RESTORER_TAG_ROLE_ARN || vars.ORCHARD_RESTORER_BRANCH_ROLE_ARN }}
@@ -33,6 +34,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      packages: read
     uses: ./.github/workflows/pack.yml
     with:
       role_to_assume: ${{ github.event_name == 'pull_request' && vars.ORCHARD_RESTORER_PULL_REQUEST_ROLE_ARN || startsWith(github.ref, 'refs/tags/') && vars.ORCHARD_RESTORER_TAG_ROLE_ARN || vars.ORCHARD_RESTORER_BRANCH_ROLE_ARN }}
@@ -53,6 +55,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
+      packages: write
     uses: ./.github/workflows/publish.yml
     with:
       codeartifact_nuget_url: ${{ vars.AWS_CODEARTIFACT_ORCHARD_NUGET_REPOSITORY_URL }}

@@ -11,6 +11,8 @@ public abstract class BaseTestFixture<TAppHost> : IAsyncLifetime
 {
     private readonly CancellationTokenSource _cts = new();
 
+    private bool _started;
+
     public DistributedApplication App { get; private set; } = null!;
 
     public IConfiguration Configuration { get; private set; } = null!;
@@ -21,7 +23,25 @@ public abstract class BaseTestFixture<TAppHost> : IAsyncLifetime
 
     protected virtual void ConfigureAppHostBuilder(
         IDistributedApplicationTestingBuilder builder,
-        IConfiguration configuration) { }
+        IConfiguration configuration)
+    {
+          var bundleRoot = Path.Combine(
+          Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),
+          ".aspire",
+          "bundle");
+
+        var dcpPath = Path.Combine(
+            bundleRoot,
+            "dcp",
+            OperatingSystem.IsWindows() ? "dcp.exe" : "dcp");
+
+        if (File.Exists(dcpPath))
+        {
+            builder.Configuration["DcpPublisher:CliPath"] = dcpPath;
+            builder.Configuration["DcpPublisher:DashboardPath"] =
+                Path.Combine(bundleRoot, "dashboard");
+        }
+    }
 
     protected abstract Task StartAsync(
         DistributedApplication app,
@@ -33,6 +53,8 @@ public abstract class BaseTestFixture<TAppHost> : IAsyncLifetime
 
     public async Task InitializeAsync()
     {
+        _started = true;
+
         try
         {
             Configuration = new ConfigurationBuilder()
@@ -53,7 +75,13 @@ public abstract class BaseTestFixture<TAppHost> : IAsyncLifetime
         }
         catch
         {
-            await DisposeAsync();
+            try
+            {
+              await DisposeAsync();
+            }
+
+            catch { }
+
             throw;
         }
     }
@@ -68,7 +96,11 @@ public abstract class BaseTestFixture<TAppHost> : IAsyncLifetime
             {
                 try
                 {
-                    await StopAsync(App, CancellationToken.None);
+                    if (_started)
+                    {
+                        _started = false;
+                        await StopAsync(App, CancellationToken.None);
+                    }
                 }
                 finally
                 {
