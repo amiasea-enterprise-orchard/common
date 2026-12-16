@@ -4,6 +4,8 @@
     <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+
+    <RepositoryUrl>https://github.com/amiasea-enterprise-orchard/common</RepositoryUrl>
   </PropertyGroup>
 
   <ItemGroup>
